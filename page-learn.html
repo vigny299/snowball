@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学习计划 · 皮粉灰</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: #1E1D1C;
+    color: #D5CFC0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px 60px 20px;
+    position: relative;
+  }
+
+  /* 左上角返回 */
+  .back-link {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    color: #C49A8C;
+    text-decoration: none;
+    font-size: clamp(14px, 1.5vw, 16px);
+    letter-spacing: 1px;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    z-index: 10;
+  }
+  .back-link:hover { opacity: 1; }
+
+  /* 模块容器 */
+  .modules-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 40px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  /* 单个模块 */
+  .module {
+    width: 320px;
+    height: 420px;
+    min-width: 320px;
+    min-height: 420px;
+    background-color: rgba(196,154,140,0.06);
+    border: 1px solid rgba(196,154,140,0.12);
+    border-radius: 8px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    font-family: "Georgia", "Noto Serif SC", "Songti SC", "宋体", serif;
+    font-weight: 300;
+    color: #D5CFC0;
+  }
+
+  .module-title {
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 400;
+    color: #C49A8C;
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .module-english {
+    display:block;
+    font-size: 11px;
+    color: rgba(196,154,140,0.9);
+    opacity: 0.86;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    font-weight: 300;
+  }
+
+  /* ===== 修改：输入域配色改为皮粉实底，文字深灰 ===== */
+  .common-input {
+    background: #C49A8C;       /* 皮粉实底 */
+    border: none;              /* 去掉边框 */
+    border-radius: 6px;        /* 圆角 6px */
+    color: #1E1D1C;            /* 深灰文字 */
+    padding: 10px 14px;        /* 内边距统一 */
+    outline: none;
+    font-family: "Georgia", "Noto Serif SC", serif;
+    font-weight: 300;
+  }
+  .common-input::placeholder { color: rgba(30,29,28,0.5); }
+
+  /* 今日三事：左对齐，输入框宽度一致 */
+  .three-things {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    align-items: flex-start; /* 左对齐，保证左边缘一致 */
+    justify-content:flex-start;
+  }
+  .thing-input {
+    width: calc(100% - 56px); /* 与锁定按钮宽度基准相同 */
+    height: 52px;
+    border-radius: 6px;
+    font-size: clamp(16px, 2vw, 18px);
+    text-align: left;
+    background: #C49A8C;
+    color: #1E1D1C;
+    border: none;
+  }
+  .thing-input::placeholder { color: rgba(30,29,28,0.5); }
+
+  /* 锁定行：宽度与输入框一致，按钮填满该宽度 */
+  .lock-row {
+    margin-top: 12px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    width: calc(100% - 56px); /* 与输入框宽度一致 */
+    justify-content:flex-start;
+    position: relative; /* 为绝对定位的保存指示器提供参考 */
+  }
+  .lock-row .save-indicator {
+    margin-left: 12px;
+    align-self: center;
+  }
+
+  /* 统一按钮（在其容器中占满宽度），颜色同步为皮粉实底、文字深灰 */
+  .btn-unified {
+    width: 100%;
+    height: 46px;
+    background: #C49A8C; /* 皮粉实底 */
+    border: none;
+    border-radius: 6px;
+    color: #1E1D1C; /* 深灰文字 */
+    cursor: pointer;
+    font-family: "Georgia", "Noto Serif SC", serif;
+    font-size: 14px;
+    padding: 8px 16px;
+    font-weight: 400;
+    transition: background-color 160ms;
+  }
+  .btn-unified:hover { background: rgba(196,154,140,0.9); color: #1E1D1C; }
+
+  .save-indicator {
+    color: #C49A8C;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+  .save-indicator.show { opacity: 1; }
+
+  /* 今日三念：文本框与保存按钮宽度一致并居中对齐 */
+  .thought-area {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center; /* 保持居中 */
+  }
+  .thought-text {
+    width: calc(100% - 56px); /* 与三事输入同宽 */
+    height: 120px; /* 固定高度，便于与目标名称一致 */
+    border-radius: 6px;
+    font-size: clamp(16px, 2vw, 18px);
+    padding: 14px;
+    text-align: center;
+    line-height: 1.6;
+    resize: none;
+    background: #C49A8C;
+    color: #1E1D1C;
+    border: none;
+  }
+  .thought-text::placeholder { color: rgba(30,29,28,0.5); }
+
+  .save-wrap {
+    width: calc(100% - 56px); /* container same width as inputs */
+  }
+  .save-wrap .btn-unified { width: 100%; }
+
+  /* 长线一束：目标名称背景放大与今日三念一致 */
+  .long-term {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .goal-name-input {
+    width: calc(100% - 56px); /* same width */
+    height: 120px; /* same height as thought-text */
+    border-radius: 6px;
+    font-size: clamp(16px, 2vw, 18px);
+    padding: 14px;
+    text-align: center;
+    background: #C49A8C;
+    color: #1E1D1C;
+    border: none;
+  }
+  .goal-name-input::placeholder { color: rgba(30,29,28,0.5); }
+
+  /* 进度条与统一字体样式 */
+  .progress-container {
+    width: calc(100% - 56px);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background-color: rgba(30,29,28,0.2);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    background-color: #C49A8C;
+    border-radius: 2px;
+    width: 30%;
+    pointer-events: none;
+  }
+  .progress-dot {
+    width: 20px;
+    height: 20px;
+    background-color: #C49A8C;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 30%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    border: 2px solid rgba(196,154,140,0.12);
+  }
+  .progress-label {
+    font-family: "Georgia", "Noto Serif SC", serif; /* unified serif */
+    font-size: 14px; /* requested size */
+    color: #D5CFC0;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* history mini + modal (unchanged) */
+  .history-mini {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    width: 100px;
+    height: 36px;
+    background: transparent;
+    color: #C49A8C;
+    border: 1px solid #C49A8C;
+    border-radius: 6px;
+    padding: 4px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Georgia", "Noto Serif SC", serif;
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 220;
+  }
+
+  .history-modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 210; }
+  .history-modal.show { display: flex; }
+  .history-panel-modal {
+    width: 280px;
+    max-height: 80vh; overflow: auto;
+    background: #1E1D1C; border: 1px solid #C49A8C; border-radius: 8px; padding: 14px;
+    color: #D5CFC0; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    font-family: "Georgia", "Noto Serif SC", serif; font-size: 13px;
+  }
+  .hist-row { margin-bottom: 12px; }
+  .hist-row .date { color: #C49A8C; margin-bottom:6px; font-weight:700; }
+  .hist-row .tasks, .hist-row .thoughts { color: #D5CFC0; margin-bottom: 4px; }
+  .modal-overlay-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; }
+
+  /* ========== 新增/调整（修复按钮宽度与对齐） ========== */
+  /* 确保锁定按钮在 lock-row 中占满与输入框相同的宽度，
+     并让保存指示器不占用按钮布局空间（绝对定位） */
+  .lock-row { position: relative; }
+  .lock-row .lock-btn {
+    width: 100%;
+    display: block;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box; /* 确保 padding 不影响总宽度 */
+  }
+  .lock-row .save-indicator {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0;
+    align-self: auto;
+  }
+
+  /* 确保保存按钮在其容器内也为块级，并且 padding 不影响总宽度 */
+  .save-wrap .btn-unified {
+    width: 100%;
+    display: block;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+
+  @media (max-width:1080px){
+    .modules-row { flex-direction: column; align-items: center; gap: 40px; }
+    .history-mini { right: 12px; top: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<a class="back-link" href="index.html?skip=1">← 返回中枢</a>
+
+<div class="modules-row">
+
+  <!-- 今日三事 -->
+  <div class="module" aria-labelledby="m1t">
+    <div class="module-title" id="m1t">今日三事</div>
+    <div class="module-english">Today's Three Tasks</div>
+    <div class="three-things">
+      <input class="thing-input common-input" id="task1" type="text" placeholder="第一件事...">
+      <input class="thing-input common-input" id="task2" type="text" placeholder="第二件事...">
+      <input class="thing-input common-input" id="task3" type="text" placeholder="第三件事...">
+      <div class="lock-row">
+        <button class="lock-btn btn-unified" id="lockTasksBtn">锁定</button>
+        <div id="tasksSaved" class="save-indicator">已保存</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日三念 -->
+  <div class="module" aria-labelledby="m2t">
+    <div class="module-title" id="m2t">今日三念</div>
+    <div class="module-english">Today's Three Thoughts</div>
+    <div class="thought-area">
+      <textarea class="thought-text common-input" id="thoughts" placeholder="写下今日的三个念头、灵感或感悟..."></textarea>
+      <div class="save-wrap"><button class="save-btn btn-unified" id="saveThoughtBtn">保存</button></div>
+      <div id="thoughtSaved" class="save-indicator">已保存</div>
+    </div>
+  </div>
+
+  <!-- 长线一束 -->
+  <div class="module" aria-labelledby="m3t">
+    <div class="module-title" id="m3t">长线一束</div>
+    <div class="module-english">Long-term Goal</div>
+    <div class="long-term">
+      <input class="goal-name-input common-input" id="goalName" type="text" placeholder="目标名称...">
+      <div class="progress-container">
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-dot" id="progressDot" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" tabindex="0"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">进度 30%</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 往期回看按钮与弹窗（不变） -->
+<div class="history-mini" id="historyMini">往期回看</div>
+
+<div class="history-modal" id="historyModal" aria-hidden="true">
+  <div class="modal-overlay-bg" id="modalOverlay"></div>
+  <div class="history-panel-modal" id="historyPanelModal" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+(function(){
+  const TASKS_PREFIX = 'learn_tasks_';
+  const THOUGHTS_PREFIX = 'learn_thoughts_';
+  const HISTORY_KEY = 'learn_history_v1';
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function prettyDateLabel(iso){ const d=new Date(iso); return (d.getMonth()+1)+'月'+d.getDate()+'日'; }
+  function showTempSaved(el){ el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),500); }
+
+  const taskEls = [document.getElementById('task1'), document.getElementById('task2'), document.getElementById('task3')];
+  const lockBtn = document.getElementById('lockTasksBtn');
+  const tasksSavedInd = document.getElementById('tasksSaved');
+  const thoughtsEl = document.getElementById('thoughts');
+  const saveThoughtBtn = document.getElementById('saveThoughtBtn');
+  const thoughtSavedInd = document.getElementById('thoughtSaved');
+  const historyMini = document.getElementById('historyMini');
+  const historyModal = document.getElementById('historyModal');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const historyPanelModal = document.getElementById('historyPanelModal');
+  const goalNameEl = document.getElementById('goalName');
+  const progressFill = document.getElementById('progressFill');
+  const progressDot = document.getElementById('progressDot');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressTrack = document.getElementById('progressTrack');
+
+  const today = todayISO();
+
+  function loadTasksFor(date=today){ const raw=localStorage.getItem(TASKS_PREFIX+date); if(raw){ try{ const o=JSON.parse(raw); taskEls[0].value=o.task1||''; taskEls[1].value=o.task2||''; taskEls[2].value=o.task3||''; }catch(e){ taskEls.forEach(i=>i.value=''); } } else taskEls.forEach(i=>i.value=''); }
+  function saveTasksFor(date=today){ const o={task1:taskEls[0].value.trim(),task2:taskEls[1].value.trim(),task3:taskEls[2].value.trim()}; localStorage.setItem(TASKS_PREFIX+date,JSON.stringify(o)); }
+  function loadThoughtsFor(date=today){ const raw=localStorage.getItem(THOUGHTS_PREFIX+date); if(raw){ try{ const o=JSON.parse(raw); thoughtsEl.value=o.text||''; }catch(e){ thoughtsEl.value=''; } } else thoughtsEl.value=''; }
+  function saveThoughtsFor(date=today){ const obj={text:thoughtsEl.value.trim(),ts:Date.now()}; localStorage.setItem(THOUGHTS_PREFIX+date,JSON.stringify(obj)); }
+  function addOrUpdateHistoryEntry(date, tasks, thoughts){ let arr=[]; try{ arr=JSON.parse(localStorage.getItem(HISTORY_KEY))||[] }catch(e){ arr=[] } const idx=arr.findIndex(it=>it.dateISO===date); const entry={dateISO:date,tasks:tasks,thoughts:thoughts}; if(idx!==-1) arr[idx]=entry; else arr.push(entry); arr.sort((a,b)=>b.dateISO.localeCompare(a.dateISO)); localStorage.setItem(HISTORY_KEY,JSON.stringify(arr)); }
+
+  let taskSaveTimer=null;
+  taskEls.forEach(el=>{ el.addEventListener('input', ()=>{ clearTimeout(taskSaveTimer); taskSaveTimer=setTimeout(()=>{ saveTasksFor(today); showTempSaved(tasksSavedInd); }, 600); }); });
+
+  lockBtn.addEventListener('click', ()=>{ saveTasksFor(today); showTempSaved(tasksSavedInd); const t=thoughtsEl.value.trim(); saveThoughtsFor(today); addOrUpdateHistoryEntry(today,[taskEls[0].value.trim(),taskEls[1].value.trim(),taskEls[2].value.trim()], t); });
+
+  saveThoughtBtn.addEventListener('click', ()=>{ saveThoughtsFor(today); showTempSaved(thoughtSavedInd); addOrUpdateHistoryEntry(today,[taskEls[0].value.trim(),taskEls[1].value.trim(),taskEls[2].value.trim()], thoughtsEl.value.trim()); });
+
+  function renderAndOpenHistoryModal(){ historyPanelModal.innerHTML=''; let arr=[]; try{ arr=JSON.parse(localStorage.getItem(HISTORY_KEY))||[] }catch(e){ arr=[] } if(arr.length===0){ const empty=document.createElement('div'); empty.className='hist-row'; empty.textContent='还没有记录，从今天开始吧。'; historyPanelModal.appendChild(empty); } else { arr.sort((a,b)=>b.dateISO.localeCompare(a.dateISO)); arr.forEach(entry=>{ const row=document.createElement('div'); row.className='hist-row'; const date=document.createElement('div'); date.className='date'; date.textContent=prettyDateLabel(entry.dateISO); const tasks=document.createElement('div'); tasks.className='tasks'; tasks.textContent='三事：'+(entry.tasks?entry.tasks.map(t=>t||'（空）').join(' / '):''); const thoughts=document.createElement('div'); thoughts.className='thoughts'; thoughts.textContent='三念：'+(entry.thoughts||''); row.appendChild(date); row.appendChild(tasks); row.appendChild(thoughts); historyPanelModal.appendChild(row); }); } historyModal.classList.add('show'); historyModal.setAttribute('aria-hidden','false'); }
+  function closeHistoryModal(){ historyModal.classList.remove('show'); historyModal.setAttribute('aria-hidden','true'); historyPanelModal.innerHTML=''; }
+
+  historyMini.addEventListener('click', e=>{ e.stopPropagation(); renderAndOpenHistoryModal(); });
+  modalOverlay.addEventListener('click', ()=>closeHistoryModal());
+  document.addEventListener('click', e=>{ if(historyModal.classList.contains('show')){ if(!historyPanelModal.contains(e.target) && !historyMini.contains(e.target)) closeHistoryModal(); } });
+
+  // progress dragging
+  (function(){
+    let dragging=false;
+    function update(x){ const rect=progressTrack.getBoundingClientRect(); let p=(x-rect.left)/rect.width; p=Math.max(0,Math.min(1,p)); const pct=Math.round(p*100); progressFill.style.width=pct+'%'; progressDot.style.left=pct+'%'; progressLabel.textContent='进度 '+pct+'%'; saveGoal(); }
+    function saveGoal(){ const name=goalNameEl.value.trim(); const pct=parseInt(progressDot.style.left)||30; localStorage.setItem('learn_goal',JSON.stringify({name,pct})); }
+    progressDot.addEventListener('mousedown', e=>{ dragging=true; e.preventDefault(); });
+    progressTrack.addEventListener('mousedown', e=>{ update(e.clientX); dragging=true; });
+    document.addEventListener('mousemove', e=>{ if(!dragging) return; update(e.clientX); });
+    document.addEventListener('mouseup', ()=>dragging=false);
+    // touch
+    progressDot.addEventListener('touchstart', ()=>dragging=true);
+    progressTrack.addEventListener('touchstart', e=>{ update(e.touches[0].clientX); dragging=true; });
+    document.addEventListener('touchmove', e=>{ if(!dragging) return; update(e.touches[0].clientX); });
+    document.addEventListener('touchend', ()=>dragging=false);
+  })();
+
+  function loadGoal(){ const raw=localStorage.getItem('learn_goal'); if(raw){ try{ const obj=JSON.parse(raw); goalNameEl.value=obj.name||''; const pct=Math.max(0,Math.min(100,Number(obj.progress)||30)); progressFill.style.width=pct+'%'; progressDot.style.left=pct+'%'; progressLabel.textContent='进度 '+pct+'%'; }catch(e){} } }
+
+  loadTasksFor();
+  loadThoughtsFor();
+  loadGoal();
+})();
+</script>
+
+</body>
+</html>

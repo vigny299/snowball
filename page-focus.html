@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌控专注力 · 滚雪球</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== 统一标题区 ===== */
+  .page-header {
+    text-align: center;
+    padding: 120px 20px 0;
+    position: relative;
+  }
+  .back {
+    position: absolute;
+    top: 28px; left: 20px;
+    color: #C49A8C;
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .back:hover { opacity: 1; }
+  .page-title {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 600;
+    color: #D5CFC0;
+    letter-spacing: 3px;
+    line-height: 1.3;
+  }
+  .title-divider {
+    width: 60px;
+    height: 1px;
+    background: rgba(196,154,140,0.5);
+    margin: 24px auto;
+  }
+  .page-subtitle {
+    font-size: clamp(16px, 2vw, 20px);
+    color: #C49A8C;
+    letter-spacing: 2px;
+    margin-bottom: 60px;
+    opacity: 0.85;
+  }
+  .page-content {
+    padding-top: 0;
+  }
+  @media (max-width: 520px) {
+    .page-header { padding-top: 100px; }
+    .back { font-size: 0.75rem; top: 20px; left: 16px; }
+    .page-title { letter-spacing: 2px; }
+    .page-subtitle { margin-bottom: 48px; }
+  }
+
+  body {
+    background: #1E1D1C; color: #D5CFC0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; padding: 0 20px 60px;
+  }
+
+  /* ===== 雪地场景 ===== */
+  .scene {
+    position: relative;
+    width: 100%; max-width: 520px;
+    height: 220px;
+    margin: 0 auto 12px;
+    overflow: hidden;
+  }
+  .ground {
+    position: absolute;
+    bottom: 28px; left: 0; right: 0;
+    height: 70px;
+    background: #f0ede8;
+    border-radius: 50% 50% 40% 40% / 30% 30% 70% 70%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35), inset 0 -4px 12px rgba(180,175,168,0.25);
+    filter: blur(0.3px);
+  }
+  .ground::before {
+    content: ''; position: absolute;
+    inset: 0; border-radius: inherit;
+    background:
+      radial-gradient(circle at 12% 40%, rgba(160,155,148,0.18) 0%, transparent 3px),
+      radial-gradient(circle at 28% 65%, rgba(170,165,158,0.14) 0%, transparent 2px),
+      radial-gradient(circle at 45% 30%, rgba(155,150,144,0.16) 0%, transparent 2.5px),
+      radial-gradient(circle at 62% 55%, rgba(165,160,153,0.12) 0%, transparent 2px),
+      radial-gradient(circle at 78% 35%, rgba(160,155,148,0.15) 0%, transparent 3px),
+      radial-gradient(circle at 88% 60%, rgba(170,165,158,0.13) 0%, transparent 2px),
+      radial-gradient(circle at 35% 50%, rgba(150,145,138,0.1) 0%, transparent 2px),
+      radial-gradient(circle at 55% 70%, rgba(165,160,153,0.14) 0%, transparent 2.5px),
+      radial-gradient(circle at 8% 55%, rgba(160,155,148,0.11) 0%, transparent 2px),
+      radial-gradient(circle at 92% 45%, rgba(155,150,144,0.12) 0%, transparent 2px);
+  }
+  .ground::after {
+    content: ''; position: absolute;
+    bottom: -12px; left: -10%; right: -10%;
+    height: 30px;
+    background: radial-gradient(ellipse at center, rgba(240,237,232,0.15) 0%, transparent 70%);
+    filter: blur(8px);
+  }
+
+  /* ===== 雪球 ===== */
+  .snowball-shell {
+    position: absolute;
+    bottom: 58px;
+    width: 120px; height: 120px;
+    transition: width 0.8s ease, height 0.8s ease, bottom 0.3s ease;
+    animation: rollAcross 12s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes rollAcross {
+    0%   { left: 0%; transform: translateX(0) rotate(0deg); }
+    50%  { left: calc(100% - 120px); transform: translateX(0) rotate(720deg); }
+    100% { left: 0%; transform: translateX(0) rotate(1440deg); }
+  }
+  .snowball-shell.shake {
+    animation: shake 0.4s ease-in-out, rollAcross 12s ease-in-out infinite;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(-6px) rotate(-8deg); }
+    40% { transform: translateX(5px) rotate(6deg); }
+    60% { transform: translateX(-4px) rotate(-5deg); }
+    80% { transform: translateX(3px) rotate(4deg); }
+  }
+  .snowball-shell::after {
+    content: ''; position: absolute;
+    bottom: -8px; left: 50%; transform: translateX(-50%);
+    width: 70%; height: 12px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 50%;
+    filter: blur(6px);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .snowball-body {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 55% 45% at 38% 32%, rgba(255,255,255,0.75) 0%, transparent 60%),
+      radial-gradient(circle at 50% 50%, #f0ede8 0%, #e4e0da 55%, #c8c3bc 85%, #a8a39c 100%);
+    box-shadow:
+      inset 0 -6px 18px rgba(160,155,148,0.45),
+      inset 0 4px 12px rgba(255,255,255,0.35),
+      inset -8px -4px 14px rgba(140,135,128,0.25),
+      0 0 0 3px rgba(255,255,255,0.22),
+      0 0 0 6px rgba(240,237,232,0.12),
+      0 4px 16px rgba(0,0,0,0.18),
+      0 8px 24px rgba(0,0,0,0.1);
+  }
+  .snowball-body .bump {
+    position: absolute; border-radius: 50%;
+  }
+  .bump-1 { width: 36%; height: 32%; background: rgba(255,255,255,0.28); top: 14%; left: 48%; filter: blur(2.5px); }
+  .bump-2 { width: 22%; height: 24%; background: rgba(255,255,255,0.35); top: 52%; left: 12%; filter: blur(1.5px); }
+  .bump-3 { width: 18%; height: 16%; background: rgba(200,195,188,0.22); top: 62%; left: 58%; filter: blur(2px); }
+  .bump-4 { width: 28%; height: 26%; background: rgba(255,255,255,0.18); top: 28%; left: 6%; filter: blur(3px); }
+  .bump-5 { width: 12%; height: 14%; background: rgba(255,255,255,0.4); top: 38%; left: 74%; filter: blur(1px); }
+  .bump-6 { width: 16%; height: 18%; background: rgba(220,215,208,0.2); top: 72%; left: 34%; filter: blur(1.5px); }
+  .bump-7 { width: 10%; height: 10%; background: rgba(255,255,255,0.3); top: 20%; left: 22%; filter: blur(0.8px); }
+  .snowball-body::before {
+    content: ''; position: absolute;
+    width: 32%; height: 28%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.55) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 12%; left: 14%;
+    filter: blur(4px);
+    transform: rotate(-20deg);
+  }
+  .snowball-body::after {
+    content: ''; position: absolute;
+    width: 14%; height: 10%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.35) 0%, transparent 60%);
+    border-radius: 50%;
+    top: 26%; left: 52%;
+    filter: blur(2px);
+  }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: rgba(240,237,232,0.6);
+    border-radius: 50%;
+    bottom: 0; left: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .snowball-shell.rolling .particle {
+    animation: flake 0.6s ease-out forwards;
+  }
+  @keyframes flake {
+    0%   { opacity: 0.8; transform: translate(0, 0) scale(1); }
+    50%  { opacity: 0.5; transform: translate(var(--dx, -8px), -6px) scale(0.8); }
+    100% { opacity: 0; transform: translate(var(--dx2, -14px), 4px) scale(0.4); }
+  }
+
+  /* ===== 调整：计时数字加粗与放大 ===== */
+  .timer-big {
+    font-size: 3.6rem; /* 略大 */
+    font-weight: 700; /* 加粗 */
+    letter-spacing: 4px;
+    margin-top: 16px; font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .btns {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    justify-content: center; margin-top: 28px;
+  }
+  .btn {
+    padding: 12px 28px; border-radius: 4px; font-size: 0.95rem;
+    cursor: pointer; transition: opacity 0.2s; letter-spacing: 1px;
+  }
+  .btn-solid { background: #C49A8C; color: #1E1D1C; border: none; }
+  .btn-outline { background: transparent; color: #D5CFC0; border: 1.5px solid #C49A8C; }
+  .btn-ghost { background: transparent; color: #D5CFC0; border: 1.5px solid rgba(213,207,192,0.35); }
+  .btn-text { background: transparent; color: #D5CFC0; border: none; text-decoration: underline; text-underline-offset: 4px; }
+  .distraction-count {
+    text-align: center; margin-top: 28px;
+    font-size: 0.95rem; color: rgba(213,207,192,0.7);
+  }
+  .cards {
+    max-width: 420px; margin: 48px auto 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card {
+    border-left: 3px solid #C49A8C;
+    padding: 14px 18px;
+    background: rgba(196,154,140,0.06);
+    font-size: 0.95rem; line-height: 1.7;
+  }
+  .card b { color: #C49A8C; margin-right: 8px; }
+  .red-flash {
+    position: fixed; inset: 0; pointer-events: none;
+    background: rgba(180,60,60,0.15);
+    opacity: 0; transition: opacity 0.3s;
+    z-index: 999;
+  }
+  .red-flash.on { opacity: 1; }
+  .result-msg {
+    text-align: center; margin-top: 16px;
+    font-size: 1.1rem; color: #C49A8C; min-height: 1.6em;
+  }
+
+  /* ===== 新增：雪球动态反馈区 ===== */
+  .feedback {
+    margin: 18px auto 6px;
+    text-align: center;
+    color: #D5CFC0;
+    font-size: 1.05rem;
+    min-height: 1.4em;
+    opacity: 0;
+    transition: opacity 320ms ease, transform 320ms ease;
+    transform: translateY(4px);
+  }
+  .feedback.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== 新增：裂纹特效（通过给 .snowball-shell 添加 .crack 类触发） =====
+     注意：不覆盖原有雪球的 CSS/动画，仅在 .crack 存在时叠加可视裂纹
+  */
+  .snowball-shell.crack::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    /* 使用多条线性渐变模拟细裂纹，颜色为皮粉微透明 */
+    background-image:
+      linear-gradient(120deg, rgba(196,154,140,0.0) 0 46%, rgba(196,154,140,0.28) 47%, rgba(196,154,140,0.0) 48%),
+      linear-gradient(100deg, rgba(196,154,140,0.0) 0 62%, rgba(196,154,140,0.22) 63%, rgba(196,154,140,0.0) 64%),
+      linear-gradient(140deg, rgba(196,154,140,0.0) 0 28%, rgba(196,154,140,0.18) 29%, rgba(196,154,140,0.0) 30%);
+    background-repeat: no-repeat;
+    background-position: 10% 30%, 50% 60%, 80% 40%;
+    background-size: 60% 18%, 40% 12%, 50% 14%;
+    mix-blend-mode: overlay;
+    opacity: 0.98;
+  }
+
+  @media (max-width: 520px) {
+    .scene { height: 180px; }
+    .ground { height: 55px; bottom: 22px; }
+    .snowball-shell { bottom: 44px; }
+    @keyframes rollAcross {
+      0%   { left: 0%; transform: translateX(0) rotate(0deg); }
+      50%  { left: calc(100% - 100px); transform: translateX(0) rotate(720deg); }
+      100% { left: 0%; transform: translateX(0) rotate(1440deg); }
+    }
+    .timer-big { font-size: 2.6rem; }
+    .btn { padding: 10px 18px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <a class="back" href="index.html?skip=1">← 返回中枢</a>
+  <div class="page-title">掌控专注力</div>
+  <div class="title-divider"></div>
+  <div class="page-subtitle">用滚雪球，夺回你的注意力</div>
+</div>
+
+<div class="page-content">
+
+<div class="scene">
+  <div class="ground"></div>
+  <div class="snowball-shell" id="snowball">
+    <div class="snowball-body">
+      <div class="bump bump-1"></div>
+      <div class="bump bump-2"></div>
+      <div class="bump bump-3"></div>
+      <div class="bump bump-4"></div>
+      <div class="bump bump-5"></div>
+      <div class="bump bump-6"></div>
+      <div class="bump bump-7"></div>
+    </div>
+    <div class="particle" style="--dx:-10px; --dx2:-18px;"></div>
+    <div class="particle" style="--dx:-6px; --dx2:-12px; animation-delay:0.15s;"></div>
+    <div class="particle" style="--dx:8px; --dx2:14px; animation-delay:0.3s;"></div>
+  </div>
+</div>
+
+<div class="timer-big" id="timer">00:00</div>
+
+<div class="btns">
+  <button class="btn btn-solid" id="btnStart">开始专注</button>
+  <button class="btn btn-outline" id="btnDistract">分心了</button>
+  <button class="btn btn-ghost" id="btnPause">暂停</button>
+  <button class="btn btn-text" id="btnEnd">结束</button>
+</div>
+
+<!-- 动态反馈区（位于按钮下方、结果与今日分心之间） -->
+<div id="feedback" class="feedback">专注越久，雪球越大</div>
+
+<div class="result-msg" id="resultMsg"></div>
+<div class="distraction-count">今日分心：<span id="distCount">0</span> 次</div>
+
+<div class="cards" aria-hidden="true" style="display:none;">
+  <div class="card"><b>滚</b>从最小的雪球开始</div>
+  <div class="card"><b>雪</b>让雪球粘上更多雪</div>
+  <div class="card"><b>球</b>让它自己滚动起来</div>
+  <div class="card"><b>道</b>从专注到创造</div>
+</div>
+
+<div class="red-flash" id="redFlash"></div>
+
+</div>
+
+<script>
+(function(){
+  const snowball = document.getElementById('snowball');
+  const timerEl = document.getElementById('timer');
+  const btnStart = document.getElementById('btnStart');
+  const btnDistract = document.getElementById('btnDistract');
+  const btnPause = document.getElementById('btnPause');
+  const btnEnd = document.getElementById('btnEnd');
+  const distEl = document.getElementById('distCount');
+  const redFlash = document.getElementById('redFlash');
+  const resultMsg = document.getElementById('resultMsg');
+  const feedbackEl = document.getElementById('feedback');
+
+  let totalSec = 25 * 60;
+  let remaining = totalSec;
+  let running = false;
+  let paused = false;
+  let interval = null;
+  let distractions = parseInt(localStorage.getItem('distractions') || '0');
+  let pauseStart = 0;
+  let pauseAccum = 0;
+  let pauseWarningTimeout = null;
+  distEl.textContent = distractions;
+
+  // Audio setup
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        audioCtx = null;
+      }
+    } else if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return !!audioCtx;
+  }
+
+  function playTone({freq=440, type='sine', duration=0.12, gain=0.12, attack=0.01, decay=0.08, detune=0}) {
+    if (!ensureAudio()) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+    g.gain.value = 0;
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    g.gain.linearRampToValueAtTime(gain, now + attack);
+    g.gain.linearRampToValueAtTime(0.0001, now + duration);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playStartSound(){
+    // crisp ascending dual-tone
+    if (!ensureAudio()) return;
+    playTone({freq: 720, type:'sine', duration:0.10, gain:0.12, attack:0.002});
+    setTimeout(()=> playTone({freq: 980, type:'sine', duration:0.12, gain:0.08, attack:0.002}), 70);
+  }
+  function playDistractSound(){
+    // low descending blip
+    if (!ensureAudio()) return;
+    playTone({freq: 220, type:'triangle', duration:0.18, gain:0.14, attack:0.002});
+    setTimeout(()=> playTone({freq: 160, type:'sine', duration:0.12, gain:0.08}), 90);
+  }
+  function playVictorySound(){
+    if (!ensureAudio()) return;
+    // bright arpeggio
+    playTone({freq: 880, type:'sine', duration:0.16, gain:0.14, attack:0.002});
+    setTimeout(()=> playTone({freq: 1100, type:'sine', duration:0.18, gain:0.12}), 120);
+    setTimeout(()=> playTone({freq: 1320, type:'sine', duration:0.26, gain:0.09}), 260);
+  }
+
+  // Vibration helpers
+  function vibratePattern(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function fmt(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return m + ':' + sec;
+  }
+  function updateSize() {
+    const ratio = 1 - remaining / totalSec;
+    const size = 120 + ratio * 80;
+    snowball.style.width = size + 'px';
+    snowball.style.height = size + 'px';
+    snowball.style.bottom = (58 - (size - 120) * 0.15) + 'px';
+  }
+
+  // Feedback helper with fade transition
+  let feedbackClearTimer = null;
+  function setFeedback(text, options = {}) {
+    // options: {autoClearMs: number | null}
+    clearTimeout(feedbackClearTimer);
+    feedbackEl.classList.remove('show');
+    setTimeout(() => {
+      feedbackEl.textContent = text;
+      feedbackEl.classList.add('show');
+    }, 150);
+    if (options.autoClearMs) {
+      feedbackClearTimer = setTimeout(() => {
+        feedbackEl.classList.remove('show');
+        setTimeout(() => feedbackEl.textContent = '专注越久，雪球越大', 320);
+      }, options.autoClearMs);
+    }
+  }
+
+  function tick() {
+    if (remaining > 0) {
+      remaining--;
+      timerEl.textContent = fmt(remaining);
+      updateSize();
+    } else {
+      clearInterval(interval); running = false;
+      resultMsg.textContent = '这一轮，你赢了。';
+      setFeedback('这一轮，你赢了。');
+      // victory sound + vibrate + remove pause warning
+      playVictorySound();
+      vibratePattern([180, 80, 120]);
+      if (pauseWarningTimeout) { clearTimeout(pauseWarningTimeout); pauseWarningTimeout = null; }
+      // ensure rolling class removed
+      snowball.classList.remove('rolling');
+    }
+  }
+  function startTimer() {
+    if (running) return;
+    // resume audio context on first user gesture
+    ensureAudio();
+    playStartSound();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    running = true; paused = false;
+    interval = setInterval(tick, 1000);
+    btnStart.textContent = '专注中…';
+    btnPause.textContent = '暂停';
+    resultMsg.textContent = '';
+    setFeedback('雪球开始滚动...');
+    snowball.classList.add('rolling');
+    if (pauseWarningTimeout) { clearTimeout(pauseWarningTimeout); pauseWarningTimeout = null; }
+  }
+  function pauseTimer() {
+    if (!running && !paused) return;
+    if (!paused) {
+      clearInterval(interval); running = false; paused = true;
+      pauseStart = Date.now();
+      btnPause.textContent = '继续';
+      snowball.classList.remove('rolling');
+      setFeedback('雪球停下了');
+      // schedule warning after 3 minutes
+      if (pauseWarningTimeout) clearTimeout(pauseWarningTimeout);
+      pauseWarningTimeout = setTimeout(() => {
+        if (paused) setFeedback('雪球在变小...');
+      }, 3 * 60 * 1000);
+    } else {
+      const gone = Math.floor((Date.now() - pauseStart) / 1000);
+      pauseAccum += gone;
+      startTimer(); paused = false;
+      btnPause.textContent = '暂停';
+      const over = Math.max(0, Math.floor(gone / 60) - 3);
+      if (over > 0) {
+        const cur = parseFloat(snowball.style.width) || 120;
+        const nw = Math.max(80, cur - over * 5);
+        snowball.style.width = nw + 'px';
+        snowball.style.height = nw + 'px';
+        snowball.style.bottom = (58 - (nw - 120) * 0.15) + 'px';
+      }
+      if (pauseWarningTimeout) { clearTimeout(pauseWarningTimeout); pauseWarningTimeout = null; }
+      setFeedback('雪球重新滚动');
+    }
+  }
+  function endTimer() {
+    clearInterval(interval); running = false; paused = false;
+    const done = totalSec - remaining;
+    if (done >= totalSec) {
+      resultMsg.textContent = '这一轮，你赢了。';
+      setFeedback('这一轮，你赢了。');
+      playVictorySound();
+      vibratePattern([180,80,120]);
+    } else {
+      resultMsg.textContent = '本轮专注 ' + Math.floor(done/60) + ' 分钟 ' + (done%60) + ' 秒';
+      setFeedback('下次再来，雪球还在。');
+    }
+    remaining = totalSec;
+    timerEl.textContent = fmt(remaining);
+    snowball.style.width = '120px';
+    snowball.style.height = '120px';
+    snowball.style.bottom = '58px';
+    snowball.classList.remove('rolling');
+    btnStart.textContent = '开始专注';
+    btnPause.textContent = '暂停';
+    if (pauseWarningTimeout) { clearTimeout(pauseWarningTimeout); pauseWarningTimeout = null; }
+  }
+  function doDistract() {
+    if (!confirm('确认分心？已计时将减半。')) return;
+    // audio
+    ensureAudio();
+    playDistractSound();
+    // vibration: short
+    vibratePattern(80);
+    // crack effect and red flash
+    snowball.classList.add('shake');
+    snowball.classList.add('crack'); // add crack overlay
+    redFlash.classList.add('on');
+    setTimeout(() => {
+      snowball.classList.remove('shake');
+      redFlash.classList.remove('on');
+    }, 500);
+    // remove crack after 0.5s
+    setTimeout(() => { snowball.classList.remove('crack'); }, 500);
+
+    const done = totalSec - remaining;
+    const newDone = Math.floor(done / 2);
+    remaining = totalSec - newDone;
+    timerEl.textContent = fmt(remaining);
+    const ratio = 1 - remaining / totalSec;
+    const size = 120 + ratio * 80;
+    snowball.style.width = size + 'px';
+    snowball.style.height = size + 'px';
+    snowball.style.bottom = (58 - (size - 120) * 0.15) + 'px';
+    distractions++;
+    localStorage.setItem('distractions', distractions);
+    distEl.textContent = distractions;
+    setFeedback('雪球缩小了一点');
+  }
+
+  btnStart.addEventListener('click', startTimer);
+  btnPause.addEventListener('click', pauseTimer);
+  btnEnd.addEventListener('click', endTimer);
+  btnDistract.addEventListener('click', doDistract);
+
+  // Initialize feedback with default text visible
+  setTimeout(() => {
+    feedbackEl.classList.add('show');
+    feedbackEl.textContent = '专注越久，雪球越大';
+  }, 80);
+
+})();
+</script>
+</body>
+</html>

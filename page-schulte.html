@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>舒尔特方格 · 滚雪球</title>
+<style>
+  :root{
+    --bg: #1E1D1C;
+    --text: #D5CFC0;
+    --accent: #C49A8C;
+    --muted: rgba(213,207,192,0.14);
+    --cell-bg: rgba(255,255,255,0.02);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.35;
+    padding:28px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .page {
+    width:100%;
+    max-width:960px;
+  }
+
+  /* Back link */
+  .back {
+    display:inline-block;
+    color:var(--accent);
+    text-decoration:none;
+    font-size:14px;
+    margin-bottom:18px;
+  }
+  .back:hover{ opacity:0.95; }
+
+  header{
+    text-align:center;
+    margin-bottom:26px;
+  }
+  h1{
+    font-size: clamp(20px, 4.2vw, 34px);
+    margin:0;
+    letter-spacing:0.2px;
+    font-weight:700;
+  }
+  .subtitle{
+    margin-top:8px;
+    color: rgba(213,207,192,0.78);
+    font-size: clamp(12px, 2vw, 15px);
+  }
+
+  /* Game area centered with breathing space */
+  .game-wrap{
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+
+  /* Grid container: responsive, cells keep square */
+  .grid {
+    width: min(540px, 92vw);
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap:12px;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1; /* keep square */
+    background: var(--cell-bg);
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size: clamp(18px, 3.2vw, 28px);
+    color:var(--text);
+    cursor:pointer;
+    user-select:none;
+    border: 1px solid rgba(213,207,192,0.04);
+    transition: transform 160ms ease, box-shadow 180ms ease, background-color 220ms ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cell:active{ transform: translateY(1px) scale(0.995); }
+
+  /* Correct clicked cell style + pop animation */
+  .cell.correct{
+    background: var(--accent);
+    color: #1E1D1C;
+    border-color: rgba(196,154,140,0.28);
+    animation: pop 220ms cubic-bezier(.2,.9,.3,1);
+    transform-origin: center;
+    box-shadow: 0 12px 30px rgba(196,154,140,0.14);
+  }
+
+  @keyframes pop{
+    0% { transform: scale(0.92); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  /* Wrong click shake animation */
+  .cell.shake{
+    animation: shake 360ms cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes shake{
+    0%{ transform: translateX(0) }
+    20%{ transform: translateX(-8px) }
+    40%{ transform: translateX(6px) }
+    60%{ transform: translateX(-4px) }
+    80%{ transform: translateX(2px) }
+    100%{ transform: translateX(0) }
+  }
+
+  /* Result area */
+  .results{
+    margin-top:6px;
+    text-align:center;
+    color:rgba(213,207,192,0.9);
+  }
+  .score{
+    font-size: clamp(18px, 2.6vw, 22px);
+    margin-top:6px;
+    color:var(--accent);
+    font-weight:700;
+  }
+  .best{
+    margin-top:6px;
+    color: rgba(213,207,192,0.7);
+    font-size: 13px;
+  }
+
+  /* Controls */
+  .controls{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    background: transparent;
+    border: 1.5px solid rgba(196,154,140,0.18);
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    transition: background 160ms ease, transform 120ms ease, box-shadow 140ms ease;
+  }
+  .btn:hover{ transform: translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,0.45) }
+  .btn.primary{
+    background: linear-gradient(180deg, rgba(196,154,140,0.12), rgba(196,154,140,0.08));
+    border:1px solid rgba(196,154,140,0.24);
+    color:#1E1D1C;
+  }
+
+  /* Small helper text for next number */
+  .next-hint{
+    color: rgba(213,207,192,0.6);
+    font-size:13px;
+    margin-top:4px;
+  }
+
+  /* Responsive adjustments for very small screens */
+  @media (max-width:420px){
+    .cell{ font-size: clamp(16px, 4vw, 20px); border-radius:12px }
+    .grid{ gap:10px }
+    .btn{ padding:8px 10px; font-size:13px }
+  }
+
+  /* Accessibility focus */
+  .cell:focus{
+    outline: 3px solid rgba(196,154,140,0.16);
+    outline-offset: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="index.html?skip=1">← 返回中枢</a>
+
+    <header>
+      <h1>舒尔特方格</h1>
+      <div class="subtitle">每天练一次，保持专注力</div>
+    </header>
+
+    <main class="game-wrap" id="gameWrap" aria-live="polite">
+      <div id="grid" class="grid" role="application" aria-label="舒尔特 5x5 方格"></div>
+
+      <div class="results" id="results" aria-atomic="true">
+        <div class="next-hint" id="nextHint">点击数字 1 开始</div>
+        <div class="score" id="score" style="display:none">你的专注力成绩：0.0 秒！</div>
+        <div class="best" id="best" style="display:none">历史最佳：0.0 秒</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="restartBtn">再来一局</button>
+        <button class="btn" id="showBestBtn">查看历史最佳</button>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function(){
+  // Config
+  const SIZE = 5;
+  const TOTAL = SIZE * SIZE;
+  const gridEl = document.getElementById('grid');
+  const nextHintEl = document.getElementById('nextHint');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const restartBtn = document.getElementById('restartBtn');
+  const showBestBtn = document.getElementById('showBestBtn');
+
+  let numbers = [];
+  let nextNumber = 1;
+  let startTime = null;
+  let finished = false;
+
+  const STORAGE_KEY = 'schulte_best_time';
+
+  // Utility: shuffle array in-place (Fisher-Yates)
+  function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // Render grid
+  function renderGrid(){
+    gridEl.innerHTML = '';
+    numbers.forEach(num => {
+      const btn = document.createElement('button');
+      btn.className = 'cell';
+      btn.type = 'button';
+      btn.dataset.num = String(num);
+      btn.textContent = String(num);
+      btn.setAttribute('aria-label', '数字 ' + num);
+      btn.addEventListener('click', onCellClick);
+      // keyboard support: Enter/Space triggers click
+      btn.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          btn.click();
+        }
+      });
+      gridEl.appendChild(btn);
+    });
+    // Reset status texts
+    nextNumber = 1;
+    startTime = null;
+    finished = false;
+    updateNextHint();
+    scoreEl.style.display = 'none';
+    // show best if available
+    refreshBestDisplay();
+  }
+
+  function updateNextHint(){
+    if(finished){
+      nextHintEl.textContent = '已完成。恭喜！';
+    } else {
+      nextHintEl.textContent = '下一个：' + nextNumber + (nextNumber === 1 ? '（点击开始计时）' : '');
+    }
+  }
+
+  function onCellClick(e){
+    if(finished) return;
+    const btn = e.currentTarget;
+    const num = Number(btn.dataset.num);
+    if(num === nextNumber){
+      // correct
+      if(nextNumber === 1){
+        // start timer
+        startTime = performance.now();
+      }
+      markCorrect(btn);
+      nextNumber++;
+      updateNextHint();
+      if(nextNumber > TOTAL){
+        finishGame();
+      }
+    } else {
+      // wrong - animate shake briefly, do not count as error
+      triggerShake(btn);
+    }
+  }
+
+  function markCorrect(btn){
+    // prevent double-clicking same cell
+    if(btn.classList.contains('correct')) return;
+    btn.classList.add('correct');
+    btn.setAttribute('aria-pressed', 'true');
+    // optionally disable pointer events to avoid re-click
+    btn.style.pointerEvents = 'none';
+  }
+
+  function triggerShake(btn){
+    btn.classList.remove('shake');
+    // reflow to restart animation
+    void btn.offsetWidth;
+    btn.classList.add('shake');
+    // remove class after animation ends
+    setTimeout(()=> btn.classList.remove('shake'), 400);
+  }
+
+  function finishGame(){
+    finished = true;
+    const end = performance.now();
+    const elapsed = (end - startTime) / 1000;
+    scoreEl.textContent = '你的专注力成绩：' + elapsed.toFixed(1) + ' 秒！';
+    scoreEl.style.display = 'block';
+    // store best
+    saveIfBest(elapsed);
+    // show best (after potential update)
+    refreshBestDisplay();
+  }
+
+  function saveIfBest(elapsed){
+    const prev = localStorage.getItem(STORAGE_KEY);
+    const prevNum = prev ? Number(prev) : null;
+    if(prevNum === null || elapsed < prevNum){
+      localStorage.setItem(STORAGE_KEY, String(elapsed));
+    }
+  }
+
+  function refreshBestDisplay(){
+    const prev = localStorage.getItem(STORAGE_KEY);
+    if(prev){
+      bestEl.textContent = '历史最佳：' + Number(prev).toFixed(1) + ' 秒';
+      bestEl.style.display = 'block';
+    } else {
+      bestEl.style.display = 'none';
+    }
+  }
+
+  function newGame(){
+    // generate numbers 1..TOTAL and shuffle
+    numbers = [];
+    for(let i=1;i<=TOTAL;i++) numbers.push(i);
+    shuffle(numbers);
+    renderGrid();
+  }
+
+  // restart action
+  restartBtn.addEventListener('click', function(){
+    newGame();
+    // scroll grid into view for small screens
+    gridEl.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  // show best button: quick flash info
+  showBestBtn.addEventListener('click', function(){
+    refreshBestDisplay();
+    if(bestEl.style.display === 'block'){
+      bestEl.style.background = 'rgba(196,154,140,0.04)';
+      setTimeout(()=> bestEl.style.background = 'transparent', 900);
+    } else {
+      bestEl.textContent = '暂无历史记录';
+      bestEl.style.display = 'block';
+      setTimeout(()=> {
+        bestEl.style.display = 'none';
+      }, 1200);
+    }
+  });
+
+  // init
+  newGame();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中枢 · 现在，带你走这条路</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #1e1d1c;
+      color: #d5cfc0;
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    }
+
+    /* —— 阶段一：三帧故事 —— */
+    #phase-story {
+      min-height: 100dvh;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 3vw, 1.5rem);
+      background: #1e1d1c;
+    }
+
+    #phase-story.is-off {
+      display: none !important;
+    }
+
+    #hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      position: relative;
+      width: min(90vw, 680px);
+      aspect-ratio: 4 / 3;
+      flex-shrink: 0;
+      background: #1e1d1c;
+      overflow: hidden;
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 1px rgba(196, 154, 140, 0.32),
+        0 0 28px rgba(196, 154, 140, 0.16),
+        0 0 72px rgba(196, 154, 140, 0.09);
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      animation: grain 0.35s steps(2) infinite;
+    }
+
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-2%, 1%); }
+      100% { transform: translate(1%, -1%); }
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: #1e1d1c;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.04s linear;
+    }
+
+    .flash.on {
+      opacity: 1;
+    }
+
+    .frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(0.75rem, 3vw, 1.75rem);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.45s ease;
+      color: #d5cfc0;
+    }
+
+    .frame.on {
+      opacity: 1;
+    }
+
+    .frame p {
+      font-size: clamp(1.1rem, 3.3vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.5;
+      max-width: 94%;
+    }
+
+    .frame3-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .frame3-inner .line1 {
+      font-size: clamp(1.22rem, 3.6vw, 1.9rem);
+      font-weight: 700;
+    }
+
+    .frame3-inner .line2 {
+      font-size: clamp(0.88rem, 2.4vw, 1.12rem);
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .frame3-inner.pop {
+      animation: f3pop 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+    }
+
+    @keyframes f3pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .cta-wrap {
+      margin-top: clamp(1rem, 2.8vh, 1.75rem);
+      opacity: 0;
+      transition: opacity 0.85s ease;
+      pointer-events: none;
+    }
+
+    .cta-wrap.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cta {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      color: #1e1d1c;
+      font-size: clamp(0.85rem, 2.4vw, 0.98rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border: 1px solid #c49a8c;
+      background: #c49a8c;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta:hover {
+      background: #b88a7d;
+      border-color: #b88a7d;
+      box-shadow: 0 0 18px rgba(196, 154, 140, 0.35);
+      color: #1e1d1c;
+    }
+
+    .cta:focus-visible {
+      outline: 1px solid #c49a8c;
+      outline-offset: 3px;
+    }
+
+    /* —— 阶段二：数字中枢 —— */
+    #phase-hub {
+      display: none;
+      min-height: 100dvh;
+      min-height: 100vh;
+      background: #1e1d1c;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #phase-hub.is-on {
+      display: flex;
+    }
+
+    /* Canvas 粒子背景层 */
+    #hub-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    /* 玻璃雾质感层 - 仅保留backdrop-filter，不加任何背景色 */
+    .hub-frost {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      backdrop-filter: blur(0.5px);
+    }
+
+    #hub {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 2.5vw, 1.25rem);
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hub-inner {
+      width: min(100%, 1100px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .orbit {
+      position: relative;
+      width: min(92vw, 900px);
+      aspect-ratio: 1 / 1;
+      max-height: min(72dvh, 640px);
+      margin: 0 auto;
+    }
+
+    .tile {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #d5cfc0;
+      border: 2px solid #c49a8c;
+      border-radius: 14px;
+      background: rgba(196, 154, 140, 0.15);
+      box-shadow: 0 0 0 1px rgba(196, 154, 140, 0.06) inset;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+      padding: 0.65rem 0.55rem;
+    }
+
+    .tile:hover {
+      transform: scale(1.06);
+      border-color: #d4b4a8;
+      box-shadow:
+        0 0 0 1px rgba(196, 154, 140, 0.1) inset,
+        0 0 15px rgba(196, 154, 140, 0.4);
+      background: rgba(196, 154, 140, 0.22);
+    }
+
+    .tile .t-title {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .tile .t-sub {
+      margin-top: 0.25rem;
+      font-size: 0.72rem;
+      opacity: 0.78;
+      font-weight: 500;
+      line-height: 1.4;
+      max-width: 12em;
+    }
+
+    .tile.sat {
+      width: clamp(118px, 26vw, 168px);
+      min-height: clamp(76px, 18vw, 104px);
+    }
+
+    .tile.sat .t-title {
+      font-size: clamp(0.76rem, 2vw, 0.92rem);
+    }
+
+    .tile.core {
+      width: clamp(150px, 33vw, 210px);
+      min-height: clamp(118px, 26vw, 158px);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      background: #c49a8c;
+      border: 2px solid #c49a8c;
+      box-shadow: none;
+    }
+
+    .tile.core:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      border-color: #d4b4a8;
+      box-shadow: 0 0 15px rgba(196, 154, 140, 0.4);
+    }
+
+    .tile.core .t-title {
+      font-size: clamp(0.92rem, 2.5vw, 1.12rem);
+      color: #1e1d1c;
+    }
+
+    .tile.core .t-sub {
+      font-size: clamp(0.65rem, 1.85vw, 0.8rem);
+      max-width: 15em;
+      color: #1e1d1c;
+      opacity: 0.88;
+    }
+
+    .tile.core .t-hint {
+      margin-top: 0.35rem;
+      font-size: clamp(0.56rem, 1.45vw, 0.66rem);
+      opacity: 0.72;
+      font-weight: 500;
+      color: #1e1d1c;
+    }
+
+    /* Position satellites to four corners around the central core */
+    .tile.learn {
+      left: 8%;
+      top: 8%;
+      right: auto;
+      bottom: auto;
+      transform: none;
+    }
+
+    .tile.life {
+      right: 8%;
+      top: 8%;
+      left: auto;
+      bottom: auto;
+      transform: none;
+    }
+
+    .tile.money {
+      left: 8%;
+      bottom: 8%;
+      top: auto;
+      right: auto;
+      transform: none;
+    }
+
+    /* New satellite: 右下角（挑战方格） */
+    .tile.challenge {
+      right: 8%;
+      bottom: 8%;
+      top: auto;
+      left: auto;
+      transform: none;
+    }
+
+    .hub-footer {
+      flex-shrink: 0;
+      padding: 0.5rem 0 0.85rem;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      color: #c49a8c;
+    }
+
+    @media (max-width: 520px) {
+      .orbit {
+        max-height: min(78dvh, 560px);
+      }
+
+      /* tighten corner offsets on small screens */
+      .tile.learn {
+        left: 4%;
+        top: 6%;
+      }
+
+      .tile.life {
+        right: 4%;
+        top: 6%;
+      }
+
+      .tile.money {
+        left: 4%;
+        bottom: 6%;
+      }
+
+      .tile.challenge {
+        right: 4%;
+        bottom: 6%;
+      }
+
+      .tile.sat .t-sub {
+        display: none;
+      }
+
+      .tile.core .t-sub {
+        font-size: 0.62rem;
+      }
+
+      .cursor-glow {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="phase-story">
+    <section id="hero" aria-label="三帧故事">
+      <div class="stage" id="stage">
+        <div class="flash" id="flash" aria-hidden="true"></div>
+        <div class="frame" id="f1" aria-hidden="true">
+          <p>我曾被短视频切碎注意力。</p>
+        </div>
+        <div class="frame" id="f2" aria-hidden="true">
+          <p>我用对话AI生成了自己的专注工具。</p>
+        </div>
+        <div class="frame" id="f3" aria-hidden="true">
+          <div class="frame3-inner" id="f3inner">
+            <span class="line1">现在带你走这条路。</span>
+            <span class="line2">我走过，现在你选一个入口。</span>
+          </div>
+        </div>
+      </div>
+      <div class="cta-wrap" id="ctaWrap">
+        <button type="button" class="cta" id="cta">选一个入口</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="phase-hub" hidden>
+    <canvas id="hub-canvas"></canvas>
+    <div class="hub-frost"></div>
+
+    <section id="hub" aria-label="数字中枢">
+      <div class="hub-inner">
+        <div class="orbit">
+          <a class="tile sat learn" href="page-learn.html" aria-label="学习计划">
+            <span class="t-title">学习计划</span>
+            <span class="t-sub">安静的变强，不被打扰</span>
+          </a>
+          <a class="tile sat life" href="page-life.html" aria-label="生活计划">
+            <span class="t-title">生活计划</span>
+            <span class="t-sub">不被投喂的节奏</span>
+          </a>
+          <a class="tile sat money" href="page-earn.html" aria-label="一起创造">
+            <span class="t-title">一起创造</span>
+            <span class="t-sub">从创造到资产</span>
+          </a>
+
+          <!-- 新增卫星模块：挑战方格（右下角），链接到 page-schulte.html，副标题“你的注意力多少秒？” -->
+          <a class="tile sat challenge" href="page-schulte.html" aria-label="挑战方格">
+            <span class="t-title">挑战方格</span>
+            <span class="t-sub">你的注意力多少秒？</span>
+          </a>
+
+          <a class="tile core" href="page-focus.html" aria-label="掌控专注力">
+            <span class="t-title">掌控专注力</span>
+            <span class="t-sub">用滚雪球，夺回你的注意力</span>
+            <span class="t-hint">从这里开始</span>
+          </a>
+        </div>
+      </div>
+      <p class="hub-footer">现在，带你走这条路。</p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var HOLD = 3000;
+      var FLASH = 300;
+      var AFTER_F3 = 2000;
+
+      var phaseStory = document.getElementById("phase-story");
+      var phaseHub = document.getElementById("phase-hub");
+      var flashEl = document.getElementById("flash");
+      var f1 = document.getElementById("f1");
+      var f2 = document.getElementById("f2");
+      var f3 = document.getElementById("f3");
+      var f3inner = document.getElementById("f3inner");
+      var ctaWrap = document.getElementById("ctaWrap");
+      var cta = document.getElementById("cta");
+
+      function wait(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
+
+      function setFrameA11y(active) {
+        [f1, f2, f3].forEach(function (el) {
+          el.setAttribute("aria-hidden", el === active ? "false" : "true");
+        });
+      }
+
+      async function blackFlash() {
+        flashEl.classList.add("on");
+        await wait(FLASH);
+        flashEl.classList.remove("on");
+      }
+
+      async function runStory() {
+        f1.classList.add("on");
+        setFrameA11y(f1);
+        await wait(HOLD);
+        f1.classList.remove("on");
+        await wait(40);
+        await blackFlash();
+        f2.classList.add("on");
+        setFrameA11y(f2);
+        await wait(HOLD);
+        f2.classList.remove("on");
+        await wait(40);
+        await blackFlash();
+        f3.classList.add("on");
+        f3inner.classList.remove("pop");
+        void f3inner.offsetWidth;
+        f3inner.classList.add("pop");
+        setFrameA11y(f3);
+        await wait(AFTER_F3);
+        ctaWrap.classList.add("show");
+      }
+
+      function enterHub() {
+        phaseStory.classList.add("is-off");
+        phaseStory.setAttribute("aria-hidden", "true");
+        phaseHub.hidden = false;
+        phaseHub.classList.add("is-on");
+        phaseHub.removeAttribute("aria-hidden");
+        
+        // 初始化动态背景效果
+        initHubEffects();
+        
+        if (history.replaceState) {
+          history.replaceState(null, "", "index.html#hub");
+        }
+      }
+
+      function hubFromHash() {
+        if (location.hash !== "#hub") return;
+        enterHub();
+      }
+
+      function initHubEffects() {
+        return;
+        var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+        var canvas = document.getElementById('hub-canvas');
+        var ctx = canvas.getContext('2d');
+        var phaseHub = document.getElementById('phase-hub');
+
+        var MAX_PARTICLES = isMobile ? 300 : 1500;
+        var particles = [];
+        var mouseX = -1000;
+        var mouseY = -1000;
+        var targetMouseX = -1000;
+        var targetMouseY = -1000;
+        var isMouseInHub = false;
+        var isHoveringTile = false;
+        var isDispersing = false;
+        var disperseTimer = 0;
+        var currentRadius = 115;
+        var targetRadius = 115;
+        var breathPhase = 0;
+        var time = 0;
+
+        function resizeCanvas() {
+          var rect = phaseHub.getBoundingClientRect();
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+        }
+
+        function randomInBall(maxRadius) {
+          var u = Math.random();
+          var v = Math.random();
+          var theta = 2 * Math.PI * u;
+          var phi = Math.acos(2 * v - 1);
+          var r = maxRadius * Math.pow(Math.random(), 0.6);
+          return {
+            x: r * Math.sin(phi) * Math.cos(theta),
+            y: r * Math.sin(phi) * Math.sin(theta),
+            z: r * Math.cos(phi)
+          };
+        }
+
+        function createParticle(atCenter) {
+          var pos = atCenter ? { x: 0, y: 0, z: 0 } : randomInBall(currentRadius);
+          var distFromCenter = Math.sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
+          var normalizedDist = distFromCenter / currentRadius;
+          var edgeFactor = normalizedDist * normalizedDist;
+
+          return {
+            baseX: pos.x,
+            baseY: pos.y,
+            baseZ: pos.z,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+            radius: 1 + Math.random() * 3,
+            driftX: 0,
+            driftY: 0,
+            driftZ: 0,
+            driftSpeedX: (0.5 + Math.random() * 1.5) * (0.5 + Math.random()),
+            driftSpeedY: (0.5 + Math.random() * 1.5) * (0.5 + Math.random()),
+            driftSpeedZ: (0.3 + Math.random() * 1) * (0.5 + Math.random()),
+            driftAmpX: (4 + Math.random() * 4) * (0.3 + edgeFactor * 0.7),
+            driftAmpY: (4 + Math.random() * 4) * (0.3 + edgeFactor * 0.7),
+            driftAmpZ: (3 + Math.random() * 3) * (0.3 + edgeFactor * 0.7),
+            driftPhaseX: Math.random() * Math.PI * 2,
+            driftPhaseY: Math.random() * Math.PI * 2,
+            driftPhaseZ: Math.random() * Math.PI * 2,
+            isEscaping: false,
+            escapeVelX: 0,
+            escapeVelY: 0,
+            escapeVelZ: 0,
+            alpha: 0.7 + Math.random() * 0.2,
+            edgeFactor: edgeFactor
+          };
+        }
+
+        for (var i = 0; i < MAX_PARTICLES; i++) {
+          particles.push(createParticle(false));
+        }
+
+        function onMouseMove(e) {
+          var rect = phaseHub.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            targetMouseX = e.clientX - rect.left;
+            targetMouseY = e.clientY - rect.top;
+            isMouseInHub = true;
+          }
+        }
+
+        function onMouseLeave() {
+          isMouseInHub = false;
+          isDispersing = true;
+          disperseTimer = 0;
+        }
+
+        phaseHub.addEventListener('mousemove', onMouseMove);
+        phaseHub.addEventListener('mouseleave', onMouseLeave);
+
+        var tiles = document.querySelectorAll('.tile');
+        tiles.forEach(function(tile) {
+          tile.addEventListener('mouseenter', function() {
+            isHoveringTile = true;
+            targetRadius = 150;
+          });
+          tile.addEventListener('mouseleave', function() {
+            isHoveringTile = false;
+            targetRadius = 115;
+          });
+        });
+
+        function animate() {
+          resizeCanvas();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          time += 0.016;
+
+          mouseX += (targetMouseX - mouseX) * 0.25;
+          mouseY += (targetMouseY - mouseY) * 0.25;
+
+          var breathCycle = 3.5;
+          var breathAmount = 15;
+          var breath = Math.sin(time / breathCycle * Math.PI * 2) * breathAmount;
+          targetRadius = isHoveringTile ? 150 : 115;
+          currentRadius += (targetRadius - currentRadius) * 0.03;
+          var instantRadius = currentRadius + breath;
+
+          if (isDispersing && !isMouseInHub) {
+            disperseTimer += 0.016;
+            if (disperseTimer > 1.5) {
+              isDispersing = false;
+            }
+          }
+
+          var escapingCount = 0;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+
+            if (p.isEscaping) {
+              p.x += p.escapeVelX;
+              p.y += p.escapeVelY;
+              p.z += p.escapeVelZ;
+              p.alpha -= 0.008;
+
+              if (p.alpha <= 0) {
+                var newP = createParticle(true);
+                particles[i] = newP;
+                continue;
+              }
+            } else {
+              p.driftPhaseX += p.driftSpeedX * 0.016;
+              p.driftPhaseY += p.driftSpeedY * 0.016;
+              p.driftPhaseZ += p.driftSpeedZ * 0.016;
+
+              p.driftX = Math.sin(p.driftPhaseX) * p.driftAmpX;
+              p.driftY = Math.cos(p.driftPhaseY) * p.driftAmpY;
+              p.driftZ = Math.sin(p.driftPhaseZ) * p.driftAmpZ;
+
+              var scale = instantRadius / 115;
+              var targetX = p.baseX * scale + p.driftX;
+              var targetY = p.baseY * scale + p.driftY;
+              var targetZ = p.baseZ * scale + p.driftZ;
+
+              p.x += (targetX - p.x) * 0.08;
+              p.y += (targetY - p.y) * 0.08;
+              p.z += (targetZ - p.z) * 0.08;
+
+              if (isMouseInHub && Math.random() < 0.0008 && escapingCount < 5) {
+                p.isEscaping = true;
+                var escapeDir = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z) || 1;
+                p.escapeVelX = (p.x / escapeDir) * (1.5 + Math.random() * 1.5);
+                p.escapeVelY = (p.y / escapeDir) * (1.5 + Math.random() * 1.5);
+                p.escapeVelZ = (p.z / escapeDir) * (1.5 + Math.random() * 1.5) - 0.5;
+                p.alpha = 0.7;
+                escapingCount++;
+              }
+            }
+
+            var screenX = mouseX + p.x;
+            var screenY = mouseY + p.y;
+            var zOffset = p.z * 0.5;
+            var depthRatio = (p.z + 130) / 260;
+            var sizeMult = 0.5 + depthRatio * 0.6;
+            var alphaMult = isDispersing ? Math.max(0.2, p.alpha - disperseTimer * 0.3) : (0.5 + depthRatio * 0.5);
+            var finalAlpha = alphaMult * p.alpha;
+            var finalRadius = p.radius * sizeMult;
+
+            ctx.save();
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'rgba(196,154,140,0.7)';
+
+            ctx.beginPath();
+            ctx.arc(screenX + zOffset, screenY + zOffset, finalRadius * 1.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(196,154,140,' + (finalAlpha * 0.35) + ')';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(screenX + zOffset, screenY + zOffset, finalRadius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,' + (finalAlpha * 0.9) + ')';
+            ctx.fill();
+
+            ctx.restore();
+          }
+
+          requestAnimationFrame(animate);
+        }
+
+        setTimeout(function() {
+          resizeCanvas();
+          animate();
+        }, 200);
+      }
+
+      cta.addEventListener("click", enterHub);
+
+      // Modification: if URL contains ?skip=1 then skip the three-frame animation and show hub immediately.
+      var params = new URLSearchParams(location.search || "");
+      if (params.has("skip")) {
+        // show hub directly
+        enterHub();
+      } else if (location.hash === "#hub") {
+        hubFromHash();
+      } else {
+        runStory();
+      }
+
+      window.addEventListener("hashchange", function () {
+        if (location.hash === "#hub") hubFromHash();
+      });
+    })();
+  </script>
+</body>
+</html>
